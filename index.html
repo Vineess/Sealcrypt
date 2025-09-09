@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sealcrypt — Text Encrypt/Decrypt (AES-GCM + PBKDF2)</title>
+  <meta name="description" content="Sealcrypt cifra e decifra textos localmente no navegador usando AES-GCM 256 e derivação de chave PBKDF2/SHA-256." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Sealcrypt</h1>
+    <p class="subtitle">
+      Criptografe e descriptografe textos localmente — <strong>AES-GCM 256</strong> + <strong>PBKDF2/SHA-256</strong> (250k)
+    </p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="field">
+        <label for="input">Entrada</label>
+        <textarea id="input" placeholder="Digite seu texto (para cifrar) ou cole um JSON Sealcrypt (para decifrar)"></textarea>
+      </div>
+
+      <div class="row">
+        <div class="field grow">
+          <label for="pass">Senha (frase-secreta)</label>
+          <div class="passwrap">
+            <input id="pass" type="password" placeholder="Recomendado: 12+ caracteres" />
+            <button id="togglePass" class="ghost" aria-label="Mostrar/ocultar senha">👁️</button>
+            <button id="genPass" class="ghost" aria-label="Gerar senha forte">🎲</button>
+          </div>
+
+          <!-- Meter de força da senha -->
+          <div class="pw-meter" id="pwMeter" aria-hidden="true">
+            <div class="pw-bar"><span id="pwBar"></span></div>
+            <div class="pw-meta">
+              <span id="pwLabel">—</span>
+              <span id="pwInfo" class="muted"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field small">
+          <label for="iterations">Iterações</label>
+          <input id="iterations" type="number" min="100000" step="1000" value="250000" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="autoBtn" class="primary">✨ Auto (detectar e executar)</button>
+        <button id="encryptBtn" class="secondary">🔐 Criptografar</button>
+        <button id="decryptBtn" class="secondary">🔓 Descriptografar</button>
+
+        <input id="fileInput" type="file" accept=".seal,.json,text/plain" hidden />
+        <button id="uploadBtn" class="ghost">📥 Importar arquivo</button>
+        <button id="clearBtn" class="ghost">🧹 Limpar</button>
+        <button id="wipeBtn" class="ghost danger">🔥 Wipe de memória</button>
+      </div>
+
+      <div class="field">
+        <label for="output">Saída</label>
+        <textarea id="output" placeholder="Resultado aparece aqui"></textarea>
+      </div>
+
+      <div class="actions">
+        <button id="copyBtn" class="secondary">📋 Copiar</button>
+        <button id="downloadBtn" class="secondary">💾 Baixar (.seal)</button>
+      </div>
+
+      <p class="note">
+        🔒 <strong>Privacidade:</strong> todo o processamento ocorre <em>no seu navegador</em>. Nada é enviado para servidores.<br/>
+        ⚙️ Formato do pacote: <code>{ v, alg, kdf:{ name, hash, iterations, salt }, iv, ct }</code>
+      </p>
+
+      <div id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- How it works (visuais pensados para LinkedIn/README) -->
+    <section class="how">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-step">1</div>
+          <h3>Derivação da chave</h3>
+          <p>PBKDF2/SHA-256 com <em>salt</em> aleatório (128 bits) + iterações (250k por padrão) ⇒ chave AES-256.</p>
+        </div>
+        <div class="how-arrow">➜</div>
+        <div class="how-card">
+          <div class="how-step">2</div>
+          <h3>Criptografia autenticada</h3>
+          <p><code>AES-GCM</code> com IV aleatório (96 bits). Autenticidade e confidencialidade no mesmo passo.</p>
+        </div>
+        <div class="how-arrow">➜</div>
+        <div class="how-card">
+          <div class="how-step">3</div>
+          <h3>Pacote portável</h3>
+          <p>Gera JSON com metadados seguros (<code>salt</code>, <code>iv</code>, <code>iterations</code>) e <code>ct</code> em base64-url.</p>
+        </div>
+      </div>
+
+      <pre class="schema"><code>{
+  "v": 1,
+  "alg": "AES-GCM",
+  "kdf": { "name": "PBKDF2", "hash": "SHA-256", "iterations": 250000, "salt": "<base64url>" },
+  "iv": "<base64url>",
+  "ct": "<base64url>"
+}</code></pre>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Feito com Web Crypto API.</span>
+    <a id="repoLink" href="#" rel="noopener" target="_blank">Repositório</a>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
